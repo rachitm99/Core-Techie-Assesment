@@ -1,15 +1,19 @@
-import fs from "node:fs";
-import path from "node:path";
-import sqlite3 from "sqlite3";
+import { createClient } from "@libsql/client";
 
-const dataDir = path.join(process.cwd(), "data");
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
+const tursoUrl = process.env.TURSO_DATABASE_URL || "libsql://core-techie-rachitm99.aws-ap-south-1.turso.io";
+const tursoAuthToken = process.env.TURSO_AUTH_TOKEN;
+
+let client: ReturnType<typeof createClient> | null = null;
+
+function getClient() {
+  if (!client) {
+    client = createClient({
+      url: tursoUrl,
+      authToken: tursoAuthToken
+    });
+  }
+  return client;
 }
-
-const dbPath = path.join(dataDir, "clinic.db");
-const sqlite = sqlite3.verbose();
-const db = new sqlite.Database(dbPath);
 
 export interface RunResult {
   lastID: number;
@@ -50,38 +54,40 @@ export interface CallLog {
   updated_at: string;
 }
 
-export function run(sql: string, params: unknown[] = []): Promise<RunResult> {
-  return new Promise((resolve, reject) => {
-    db.run(sql, params, function onRun(err) {
-      if (err) return reject(err);
-      resolve({ lastID: this.lastID, changes: this.changes });
-    });
+export async function run(sql: string, params: unknown[] = []): Promise<RunResult> {
+  const c = getClient();
+  const result = await c.execute({
+    sql: sql,
+    args: params as (string | number | Uint8Array | null)[]
   });
+  return { lastID: Number(result.lastInsertRowid), changes: result.rowsAffected };
 }
 
-export function get<T>(sql: string, params: unknown[] = []): Promise<T | undefined> {
-  return new Promise((resolve, reject) => {
-    db.get(sql, params, (err, row) => {
-      if (err) return reject(err);
-      resolve(row as T | undefined);
-    });
+export async function get<T>(sql: string, params: unknown[] = []): Promise<T | undefined> {
+  const c = getClient();
+  const result = await c.execute({
+    sql: sql,
+    args: params as (string | number | Uint8Array | null)[]
   });
+  return result.rows[0] as T | undefined;
 }
 
-export function all<T>(sql: string, params: unknown[] = []): Promise<T[]> {
-  return new Promise((resolve, reject) => {
-    db.all(sql, params, (err, rows) => {
-      if (err) return reject(err);
-      resolve(rows as T[]);
-    });
+export async function all<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+  const c = getClient();
+  const result = await c.execute({
+    sql: sql,
+    args: params as (string | number | Uint8Array | null)[]
   });
+  return result.rows as T[];
 }
 
 let initialized = false;
 export async function initDb(): Promise<void> {
   if (initialized) return;
 
-  await run(`
+  const c = getClient();
+
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS patients (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       full_name TEXT NOT NULL,
@@ -90,7 +96,7 @@ export async function initDb(): Promise<void> {
     )
   `);
 
-  await run(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS appointments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_id INTEGER NOT NULL,
@@ -109,7 +115,7 @@ export async function initDb(): Promise<void> {
     )
   `);
 
-  await run(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS call_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       call_sid TEXT NOT NULL UNIQUE,
