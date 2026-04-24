@@ -1,0 +1,138 @@
+:root {
+  --bg-0: #f9fff8;
+  --bg-1: #e3f4df;
+  --panel: #ffffff;
+  --ink: #102a1d;
+  --muted: #50705f;
+  --brand: #0b7a53;
+  --accent: #bd5a21;
+  --border: #cae8d2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 10% 5%, #d9f7cf 0%, transparent 35%),
+    radial-gradient(circle at 95% 20%, #f8dfb8 0%, transparent 35%),
+    linear-gradient(165deg, var(--bg-0), var(--bg-1));
+  min-height: 100vh;
+}
+
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 14px 40px;
+}
+
+.hero {
+  background: linear-gradient(140deg, #0b7a53, #0a5f41);
+  color: #fff;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(8, 70, 49, 0.28);
+  padding: 22px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.hero p {
+  margin: 8px 0 0;
+  opacity: 0.94;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 10px 24px rgba(16, 42, 29, 0.08);
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  color: var(--brand);
+  font-size: 1rem;
+}
+
+.row {
+  padding: 8px 0;
+  border-bottom: 1px dashed #deefe3;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.pill {
+  display: inline-block;
+  margin-left: 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  color: white;
+  background: var(--accent);
+}
+
+.controlGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+input,
+textarea,
+button {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+}
+
+button {
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #efefe5;
+  color: #1d3f2f;
+}
+
+.response {
+  background: #f8fffc;
+  border: 1px solid #d9f4e6;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.callStatus {
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .hero h1 {
+    font-size: 1.2rem;
+  }
+}
